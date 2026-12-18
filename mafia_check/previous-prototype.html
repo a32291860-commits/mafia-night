@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAFIA — 온라인 마피아</title>
+<style>
+:root{--bg:#0b0d14;--panel:#151a27;--panel2:#1d2434;--line:#2b3448;--text:#f4f6fb;--muted:#9ba6ba;--accent:#8b79ff;--accent2:#5b9dff;--red:#ff647c;--green:#55d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#242344 0,#0b0d14 48%);color:var(--text);font-family:Inter,system-ui,"Noto Sans KR",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:750;color:white;background:linear-gradient(135deg,var(--accent),#6254d9)}button.secondary{background:#283147;border:1px solid #39445e}button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}button.danger{background:#5b2635;border:1px solid #884052}button:disabled{opacity:.45;cursor:not-allowed}
+header{max-width:1120px;margin:auto;padding:25px 22px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:19px;font-weight:950;letter-spacing:2px}.brand span{color:#a99dff}.pill{border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:7px 11px;font-size:12px}
+main{max-width:1050px;margin:32px auto;padding:0 22px 60px}.hero{text-align:center;margin:50px 0 34px}.eyebrow{color:#aaa0ff;font-size:12px;font-weight:800;letter-spacing:3px}.hero h1{font-size:clamp(38px,7vw,68px);margin:12px 0 8px;letter-spacing:-2px}.hero p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:linear-gradient(180deg,#171d2c,#121723);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:0 18px 55px #0004}.panel h2{margin:0 0 8px;font-size:19px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}.field{display:flex;flex-direction:column;gap:8px;margin:14px 0}.field label{font-size:13px;color:#c6cede;font-weight:700}.field input{width:100%;background:#0e1320;color:white;border:1px solid #303b52;border-radius:11px;padding:13px;outline:none}.field input:focus{border-color:var(--accent)}.wide{width:100%;margin-top:8px}.room{display:none}.room.active{display:block}.home.hidden{display:none}.room-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.room-code{font-size:24px;font-weight:900;letter-spacing:4px;color:#b7adff}.room-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px}.section-title{font-size:14px;font-weight:800;margin:0 0 14px}.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px}.player{background:#20283a;border:1px solid #303b52;padding:11px;border-radius:12px;font-size:13px;display:flex;justify-content:space-between;gap:8px}.host{color:#c4baff;font-size:10px}.chatlog{height:210px;overflow:auto;background:#0e1320;border:1px solid #29334a;border-radius:12px;padding:12px;font-size:13px}.msg{margin:0 0 10px;line-height:1.5}.msg b{color:#b9adff}.chatrow{display:flex;gap:8px;margin-top:9px}.chatrow input{min-width:0;flex:1;background:#0e1320;color:white;border:1px solid #303b52;border-radius:10px;padding:11px}.rolelist{display:flex;flex-wrap:wrap;gap:8px}.role{border:1px solid #45406d;background:#282542;color:#d9d3ff;border-radius:99px;padding:7px 10px;font-size:12px}.muted{color:var(--muted);font-size:12px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px}.settings .field{margin:4px 0}.status{color:var(--green);font-size:12px}.notice{margin-top:16px;padding:12px;border-radius:12px;background:#242034;border:1px solid #443d68;color:#d5d0ff;font-size:12px;line-height:1.6}.modal{display:none;position:fixed;inset:0;background:#000a;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modalbox{max-width:420px;width:100%;background:#171d2c;border:1px solid var(--line);border-radius:20px;padding:24px}.modalbox h2{margin-top:0}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#292f43;border:1px solid #46516c;padding:11px 16px;border-radius:12px;display:none;font-size:13px}
+@media(max-width:720px){.grid,.room-layout{grid-template-columns:1fr}.hero{margin-top:28px}.panel{padding:18px}.settings{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ <span>MAFIA</span> NIGHT</div><div class="pill">CUSTOM ROOM · SOCIAL DEDUCTION</div></header>
+<main>
+<section class="home" id="home">
+ <div class="hero"><div class="eyebrow">TRUST NO ONE</div><h1>누가 마피아일까?</h1><p>친구들과 모여 추리하고, 토론하고, 승리를 차지하세요.</p></div>
+ <div class="grid">
+  <div class="panel"><h2>새로운 방 만들기</h2><p class="sub">내가 방장이 되어 게임을 설정합니다.</p>
+   <div class="field"><label>플레이어 닉네임</label><input id="hostName" maxlength="12" placeholder="닉네임 입력"></div>
+   <div class="field"><label>방 이름</label><input id="roomName" maxlength="20" placeholder="예: 금요일 마피아"></div>
+   <button class="wide" onclick="createRoom()">방 만들기</button>
+  </div>
+  <div class="panel"><h2>방 참가하기</h2><p class="sub">친구에게 받은 방 코드로 입장합니다.</p>
+   <div class="field"><label>플레이어 닉네임</label><input id="joinName" maxlength="12" placeholder="닉네임 입력"></div>
+   <div class="field"><label>방 코드</label><input id="joinCode" maxlength="6" placeholder="6자리 코드" style="text-transform:uppercase"></div>
+   <button class="wide secondary" onclick="joinRoom()">참가하기</button>
+  </div>
+ </div>
+ <p class="muted" style="text-align:center;margin-top:18px">인원 제한 없음 설정 · 커스텀 직업 · 채팅 · 방장 관리</p>
+</section>
+
+<section class="room" id="room">
+ <div class="panel">
+  <div class="room-head"><div><div class="muted" id="roomTitle">게임 대기실</div><div class="room-code" id="codeDisplay">------</div><div class="muted">친구에게 코드를 공유하세요.</div></div><div><span class="pill" id="hostBadge">방장</span> <button class="ghost" onclick="copyCode()">코드 복사</button></div></div>
+ </div>
+ <div class="room-layout">
+  <div class="panel">
+   <h2 class="section-title">참가자 <span class="muted" id="playerCount">(1명)</span></h2>
+   <div class="players" id="players"></div>
+   <div class="notice">현재 버전은 화면 시연용입니다. 실제 다른 기기와의 실시간 접속·동기화는 서버 연결 후 작동합니다.</div>
+   <div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap"><button onclick="startGame()" id="startBtn">게임 시작</button><button class="secondary" onclick="addDemoPlayer()">테스트 참가자 추가</button><button class="ghost" onclick="leaveRoom()">나가기</button></div>
+  </div>
+  <div class="panel">
+   <h2 class="section-title">실시간 채팅 <span class="muted">대기실</span></h2>
+   <div class="chatlog" id="chatlog"><p class="msg"><b>시스템</b> · 대기실에 오신 것을 환영합니다.</p></div>
+   <div class="chatrow"><input id="chatInput" maxlength="180" placeholder="메시지 입력" onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()">전송</button></div>
+  </div>
+  <div class="panel">
+   <h2 class="section-title">직업 설정</h2><p class="sub">기본 직업을 확인하고 원하는 직업을 추가하세요.</p>
+   <div class="field"><label>마피아 모드</label>
+    <select id="gameMode" onchange="changeMode()" style="width:100%;background:#0e1320;color:white;border:1px solid #303b52;border-radius:11px;padding:13px">
+     <option value="basic">기본 마피아</option><option value="classic">일반 마피아</option>
+    </select>
+   </div>
+   <p class="muted" id="modeDescription">마피아와 시민으로 진행하는 가장 간단한 모드입니다.</p>
+   <div class="rolelist" id="roleList"></div>
+   <div class="field"><label>직업 이름</label><input id="newRole" maxlength="16" placeholder="예: 탐정"></div>
+   <div class="field"><label>직업 설명 / 능력</label><input id="newRoleDesc" maxlength="80" placeholder="예: 밤마다 한 명의 정보를 확인"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="secondary" onclick="addRole()" id="addRoleBtn">직업 추가</button>
+    <button class="ghost" onclick="suggestRole()" id="suggestRoleBtn">직업 제안하기</button>
+   </div>
+   <div style="margin-top:16px"><h3 class="section-title">직업 제안함 <span class="muted" id="proposalCount">(0개)</span></h3><div id="proposalList" class="muted">아직 제안된 직업이 없습니다.</div></div>
+  </div>
+  <div class="panel">
+   <h2 class="section-title">방장 설정</h2><p class="sub">방장만 변경할 수 있는 게임 옵션입니다.</p>
+   <div class="settings">
+    <div class="field"><label>낮 토론 시간(분)</label><input type="number" id="talkTime" min="1" max="30" value="5"></div>
+    <div class="field"><label>밤 진행 시간(초)</label><input type="number" id="nightTime" min="10" max="180" value="30"></div>
+   </div>
+   <div class="field"><label>방 공개 설정</label><input value="초대 코드가 있는 사람만 참가" disabled></div>
+   <div class="field"><label>직업 제안 권한</label><input value="모든 참가자 제안 가능 · 방장 승인 후 등록" disabled></div>
+   <button class="secondary" onclick="saveSettings()">설정 저장</button>
+   <p class="muted" id="settingsStatus">방장 설정은 이 화면의 시연용 상태로 저장됩니다.</p>
+  </div>
+ </div>
+</section>
+</main>
+<div class="modal" id="roleModal"><div class="modalbox"><h2>🎭 직업 확인</h2><p class="muted">테스트 화면에서 직업 배정 예시를 표시합니다.</p><div class="role" id="assignedRole">시민</div><p class="muted">실제 비공개 직업 배정 및 플레이어별 화면 분리는 서버 구현 단계에서 추가됩니다.</p><button class="wide" onclick="closeRole()">확인</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const MODE_ROLES={
+ basic:[{name:"마피아",desc:"밤에 활동하는 팀"},{name:"시민",desc:"토론과 투표로 마피아를 찾기"}],
+ classic:[{name:"마피아",desc:"밤에 활동하는 팀"},{name:"경찰",desc:"밤에 한 명을 조사"},{name:"의사",desc:"밤에 한 명을 보호"},{name:"시민",desc:"토론과 투표로 마피아를 찾기"}]
+};
+let state={code:"",roomName:"",me:"",isHost:false,players:[],mode:"basic",roles:MODE_ROLES.basic.map(r=>({...r})),proposals:[]};
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function enterRoom(){document.getElementById('home').classList.add('hidden');document.getElementById('room').classList.add('active');document.getElementById('roomTitle').textContent=state.roomName;document.getElementById('codeDisplay').textContent=state.code;document.getElementById('hostBadge').textContent=state.isHost?'방장':'참가자';render()}
+function createRoom(){let n=document.getElementById('hostName').value.trim(),r=document.getElementById('roomName').value.trim();if(!n||!r)return toast('닉네임과 방 이름을 입력하세요.');state={...state,code:makeCode(),roomName:r,me:n,isHost:true,players:[{name:n,host:true}]};enterRoom();addMessage('시스템','방이 생성되었습니다. 친구에게 방 코드를 공유하세요.')}
+function joinRoom(){let n=document.getElementById('joinName').value.trim(),c=document.getElementById('joinCode').value.trim().toUpperCase();if(!n||!c)return toast('닉네임과 방 코드를 입력하세요.');state={...state,code:c,roomName:'참가한 방',me:n,isHost:false,players:[{name:n,host:false}]};enterRoom();addMessage('시스템','방에 입장한 시연 화면입니다. 실제 방 연결은 서버가 필요합니다.')}
+function render(){document.getElementById('players').innerHTML=state.players.map(p=>`<div class="player"><span>👤 ${escapeHtml(p.name)}</span>${p.host?'<span class="host">HOST</span>':''}</div>`).join('');document.getElementById('playerCount').textContent=`(${state.players.length}명)`;document.getElementById('roleList').innerHTML=state.roles.map(r=>`<span class="role" title="${escapeHtml(r.desc)}">${escapeHtml(r.name)}</span>`).join('');document.getElementById('startBtn').disabled=!state.isHost;document.getElementById('gameMode').value=state.mode;document.getElementById('modeDescription').textContent=state.mode==='basic'?'마피아와 시민으로 진행하는 가장 간단한 모드입니다.':'마피아·경찰·의사·시민이 참여하는 클래식 모드입니다.';document.getElementById('addRoleBtn').disabled=!state.isHost;document.getElementById('suggestRoleBtn').textContent=state.isHost?'직업 직접 추가':'직업 제안하기';document.getElementById('proposalCount').textContent=`(${state.proposals.length}개)`;document.getElementById('proposalList').innerHTML=state.proposals.length?state.proposals.map((r,i)=>`<div class="player" style="margin:7px 0"><span><b>${escapeHtml(r.name)}</b><br><span class="muted">${escapeHtml(r.desc)} · 제안: ${escapeHtml(r.by)}</span></span>${state.isHost?`<span><button style="padding:7px 9px" onclick="approveRole(${i})">승인</button> <button class="danger" style="padding:7px 9px" onclick="rejectRole(${i})">거절</button></span>`:'<span class="host">검토 대기</span>'}</div>`).join(''):'아직 제안된 직업이 없습니다.'}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addDemoPlayer(){if(!state.isHost)return toast('방장만 테스트 참가자를 추가할 수 있습니다.');let n='게스트'+(state.players.length);state.players.push({name:n,host:false});render();addMessage('시스템',n+' 님이 참가했습니다.')}
+function getRoleForm(){return {name:document.getElementById('newRole').value.trim(),desc:document.getElementById('newRoleDesc').value.trim()}}
+function clearRoleForm(){document.getElementById('newRole').value='';document.getElementById('newRoleDesc').value=''}
+function addRole(){if(!state.isHost)return toast('방장만 직업을 추가할 수 있습니다.');let r=getRoleForm();if(!r.name||!r.desc)return toast('직업 이름과 설명을 입력하세요.');if(state.roles.some(x=>x.name===r.name))return toast('이미 있는 직업입니다.');state.roles.push(r);clearRoleForm();render();toast('직업을 추가했습니다.')}
+function suggestRole(){let r=getRoleForm();if(!r.name||!r.desc)return toast('직업 이름과 설명을 입력하세요.');if(state.roles.some(x=>x.name===r.name)||state.proposals.some(x=>x.name===r.name))return toast('이미 등록되었거나 제안된 직업입니다.');if(state.isHost){addRole();return}state.proposals.push({...r,by:state.me});clearRoleForm();render();addMessage('시스템',state.me+' 님이 새 직업을 제안했습니다.');toast('방장에게 직업을 제안했습니다.')}
+function approveRole(i){if(!state.isHost)return;let r=state.proposals.splice(i,1)[0];if(r&&!state.roles.some(x=>x.name===r.name)){state.roles.push({name:r.name,desc:r.desc});addMessage('시스템','방장이 '+r.name+' 직업 제안을 승인했습니다.')}render()}
+function rejectRole(i){if(!state.isHost)return;state.proposals.splice(i,1);render();toast('직업 제안을 거절했습니다.')}
+function changeMode(){if(!state.isHost){render();return toast('방장만 모드를 변경할 수 있습니다.')}state.mode=document.getElementById('gameMode').value;state.roles=MODE_ROLES[state.mode].map(r=>({...r}));render();addMessage('시스템',(state.mode==='basic'?'기본 마피아':'일반 마피아')+' 모드로 변경했습니다.')}
+function addMessage(name,msg){let box=document.getElementById('chatlog'),p=document.createElement('p');p.className='msg';let b=document.createElement('b');b.textContent=name;p.append(b,document.createTextNode(' · '+msg));box.appendChild(p);box.scrollTop=box.scrollHeight}
+function sendChat(){let i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;addMessage(state.me,v);i.value=''}
+function saveSettings(){if(!state.isHost)return toast('방장만 설정을 변경할 수 있습니다.');let a=+document.getElementById('talkTime').value,b=+document.getElementById('nightTime').value;if(a<1||a>30||b<10||b>180)return toast('토론 시간 또는 밤 시간을 확인하세요.');document.getElementById('settingsStatus').textContent=`저장됨 · 낮 ${a}분 / 밤 ${b}초`;toast('설정을 저장했습니다.')}
+function startGame(){if(!state.isHost)return toast('방장만 게임을 시작할 수 있습니다.');if(state.players.length<4)return toast('테스트 게임은 참가자 4명 이상을 권장합니다.');let r=state.roles[Math.floor(Math.random()*state.roles.length)];document.getElementById('assignedRole').textContent=r.name;document.getElementById('roleModal').classList.add('show')}
+function closeRole(){document.getElementById('roleModal').classList.remove('show');addMessage('시스템','게임 시작 기능은 실제 서버 연결 단계에서 완성됩니다.')}
+function copyCode(){if(navigator.clipboard){navigator.clipboard.writeText(state.code).then(()=>toast('방 코드를 복사했습니다.')).catch(()=>toast('방 코드: '+state.code))}else toast('방 코드: '+state.code)}
+function leaveRoom(){document.getElementById('room').classList.remove('active');document.getElementById('home').classList.remove('hidden')}
+</script>
+</body></html>
